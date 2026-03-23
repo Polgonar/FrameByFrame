@@ -10,12 +10,21 @@ struct ContentView: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
+                //player
                 if let player = viewModel.player{
                     Rectangle()
                     .fill(Color.black)
                     .frame(width: player.width, height: player.height)
                     .position(player.center)
                     .gesture(DragGesture().onChanged(){value in viewModel.updatePlayerPosition(value.location)})
+                }
+                
+                // Obstacles
+                ForEach(viewModel.obstacles) { obstacle in
+                    Circle()
+                        .fill(Color.blue)
+                        .frame(width: obstacle.width, height: obstacle.height)
+                        .position(obstacle.center)
                 }
             }
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
