@@ -2,9 +2,9 @@ import SwiftUI
 
 class ViewModel:ObservableObject{
     
-    @Published  private(set) var player:Player?
+    @Published private(set) var player:Player?
     @Published private(set) var obstacles: [Obstacle] = []
-    
+    @Published var isGameOver = false
     
     private var displayLink: CADisplayLink?
     private var accumulatedTime: TimeInterval = 0
@@ -14,7 +14,7 @@ class ViewModel:ObservableObject{
     private let PLAYER_HEIGHT:CGFloat = 50
     private let OBSTACLE_WIDTH:CGFloat=50
     private let OBSTACLE_HEIGHT:CGFloat=50
-    private let OBSTACLE_GENERATION_INTERVAL: TimeInterval = 5.0 // 5s entre cada obstaculo
+    private let OBSTACLE_GENERATION_INTERVAL: TimeInterval = 2.0 // 2s entre cada obstaculo
     
     
     
@@ -34,6 +34,8 @@ class ViewModel:ObservableObject{
         }
         
         moveObstacles()
+        checkCollisions()
+        
     }
     
     
@@ -62,8 +64,33 @@ class ViewModel:ObservableObject{
         }
     }
     
+    private func checkCollisions(){
+        // Elimino obstacles que han salido de la pantalla
+        obstacles.removeAll { $0.checkScreenCollision() }
+        
+        guard let player = player else { return }
+
+        // Reviso si player colisiona con obstacle para activar gameOver
+        obstacles.removeAll { obstacle in
+                if player.checkCollisionWith(obstacle.frame) {
+                    print("🔥 ¡Colisión detectada!")
+                    self.isGameOver = true
+                    return true // se elimina este obstacle
+                }
+                return false
+        }
+        
+        if isGameOver {gameOver()}
+
+    }
+    
+    private func gameOver(){
+        pauseGame()
+        obstacles.removeAll()
+    }
     private func pauseGame(){
         self.displayLink?.remove(from: .current, forMode: RunLoop.Mode.default)
     }
+
     
 }

@@ -32,6 +32,11 @@ struct ContentView: View {
             .onAppear(){
                 viewModel.startGame(gameArea: geometry.size)
             }
+            .alert(isPresented: $viewModel.isGameOver){
+                Alert(title: Text("Game Over"), message: Text("Do you want to play again?"), dismissButton: .default(Text("OK")){
+                    viewModel.startGame(gameArea: geometry.size)
+                })
+            }
         }
         
             
